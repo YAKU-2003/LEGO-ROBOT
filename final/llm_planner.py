@@ -35,6 +35,9 @@ TOOLS = {
     "stop":      "stop the motors. no args",
     "wait":      "pause. args: seconds",
     "mqtt_send": "send an MQTT message. args: topic, message. message may contain {yaw} {pitch} {roll}",
+    "refuse":    "politely refuse something this robot physically cannot do (it is a small robot "
+                 "on wheels with an LED matrix and an IMU: no arms, legs, wings, camera or speaker). "
+                 "args: message (say why and what you can do), optional topic",
 }
 
 SCHEMA = {
@@ -80,6 +83,7 @@ SYSTEM_PROMPT = (
     "- If the user names a topic, use it exactly as written. If they want a reply but name no topic, use topic \"reply\".\n"
     "- To report a sensor value, first call the get_ tool, then mqtt_send with a placeholder like {yaw}.\n"
     "- For questions that need no robot action, answer inside an mqtt_send message to topic \"reply\".\n"
+    "- If the request is physically impossible for this robot, use refuse. Never fake it with another tool.\n"
     "- Output JSON only."
 )
 
@@ -101,6 +105,8 @@ EXAMPLES = [
                 {"tool": "stop", "args": {}}]}),
     ("how many legs does a spider have? answer on topic amy",
      {"steps": [{"tool": "mqtt_send", "args": {"topic": "amy", "message": "A spider has 8 legs."}}]}),
+    ("do a backflip and then tell me when you are done",
+     {"steps": [{"tool": "refuse", "args": {"message": "I can't do a backflip: I'm a small robot on wheels with no legs. I can show text or icons, turn, drive and report my yaw, pitch and roll."}}]}),
     ("draw a heart",
      {"steps": [{"tool": "led_icon", "args": {"icon": "heart"}}]}),
     ("write OK, wait 3 seconds, clear the screen and tell bob you finished",

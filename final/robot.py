@@ -69,7 +69,9 @@ def text_to_rows(text):
 class SimRobot:
     """Simulated UNO Q robot. Every public method = one skill the LLM can call."""
 
-    def __init__(self, on_display=None):
+    def __init__(self, on_display=None, stop_event=None):
+        import threading
+        self.stop_event = stop_event or threading.Event()
         self.yaw = 0.0
         self.pitch = 0.0
         self.roll = 0.0
@@ -128,8 +130,14 @@ class SimRobot:
     def turn(self, degrees):
         degrees = max(-720.0, min(720.0, float(degrees)))
         self.moving = True
-        time.sleep(min(abs(degrees) / 180.0, 2.0))   # pretend it takes time
-        self.yaw = (self.yaw + degrees) % 360
+        dur = min(abs(degrees) / 180.0, 2.0)          # pretend it takes time
+        t0 = time.time()
+        self.stop_event.wait(dur)                       # returns early on STOP
+        done = degrees * min(1.0, (time.time() - t0) / dur) if dur else degrees
+        self.yaw = (self.yaw + done) % 360
+        if self.stop_event.is_set():
+            self.moving = False
+            return f"turn interrupted by STOP after {done:+.0f} deg"
         self.moving = False
         return f"turned {degrees:+.0f} deg, yaw now {self.yaw:.1f}"
 
@@ -137,7 +145,9 @@ class SimRobot:
         seconds = max(0.0, min(10.0, float(seconds)))
         speed = max(-100.0, min(100.0, float(speed)))
         self.moving = True
-        time.sleep(min(seconds, 3.0))
+        if self.stop_event.wait(min(seconds, 3.0)):
+            self.moving = False
+            return "move interrupted by STOP"
         self.moving = False
         return f"moved at speed {speed:.0f} for {seconds:.1f}s"
 
@@ -147,5 +157,6 @@ class SimRobot:
 
     def wait(self, seconds=1.0):
         seconds = max(0.0, min(10.0, float(seconds)))
-        time.sleep(seconds)
+        if self.stop_event.wait(seconds):
+            return "wait interrupted by STOP"
         return f"waited {seconds:.1f}s"

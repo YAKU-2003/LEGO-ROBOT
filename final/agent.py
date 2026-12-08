@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 import uuid
+from collections import deque
 
 import paho.mqtt.client as mqtt
 
@@ -25,6 +26,9 @@ from llm_planner import DEFAULT_MODEL, Planner
 from robot import SimRobot
 
 BROKER, PORT = "test.mosquitto.org", 8080          # MQTT over websockets
+MAX_SENDS_PER_MIN = 10   # loop protection: robots replying to each other forever
+# a message that is just a stop word (or starts with one) stops instantly, skipping the LLM
+STOP_RE = re.compile(r"^\W*(/?e?stop|halt|freeze|abort|emergency stop|cancel)\b", re.I)
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -39,7 +43,9 @@ class Agent:
         self.t_cmd, self.t_status = base + "/cmd", base + "/status"
         self.t_log, self.t_reply = base + "/log", base + "/reply"
 
-        self.robot = SimRobot()
+        self.stop_flag = threading.Event()
+        self.robot = SimRobot(stop_event=self.stop_flag)
+        self.sent_times = deque()
         self.planner = Planner(model_path)
         self.jobs = queue.Queue()
         self.start_time = time.time()
@@ -48,7 +54,6 @@ class Agent:
         self.last_command = None
         self.last_result = None
         self.n_done = 0
-        self.stop_flag = threading.Event()
         self.pub_lock = threading.Lock()   # paho websockets is not thread-safe for concurrent publishes
 
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,
@@ -127,11 +132,14 @@ class Agent:
             self.pub(self.t_reply, "Send me plain English, e.g. 'write Hi on the LED "
                                 "matrix and tell me on topic fred when done'. Also: /status, /stop")
             return
-        if low in ("/stop", "stop!", "/estop"):   # emergency stop skips the LLM
+        if STOP_RE.match(low) or (len(low.split()) <= 3 and re.search(r"\bstop\b", low)):
+            # emergency stop: runs in the network thread, never waits for the LLM
+            self.stop_flag.set()
             with self.jobs.mutex:
                 self.jobs.queue.clear()
             self.robot.stop()
-            self.pub(self.t_reply, "Stopped, queue cleared")
+            print("[stop] STOP received: motors stopped, plan aborted, queue cleared")
+            self.pub(self.t_reply, "Stopped. Current plan aborted and queue cleared.")
             self.publish_status()
             return
         self.jobs.put(text)
@@ -178,9 +186,26 @@ class Agent:
             if topic.lower() in ("reply", "me", "back", "you"):
                 topic = self.t_reply
             message = self.fill(a.get("message") or "Done", values)
+            if topic == self.t_cmd:
+                return "refused to send to my own command topic (would loop)"
+            now = time.time()
+            while self.sent_times and now - self.sent_times[0] > 60:
+                self.sent_times.popleft()
+            if len(self.sent_times) >= MAX_SENDS_PER_MIN:
+                print(f"[mqtt] rate limit: dropped message to {topic}")
+                return f"rate limited ({MAX_SENDS_PER_MIN}/min), message to {topic} dropped"
+            self.sent_times.append(now)
             self.pub(topic, message)
             print(f"[mqtt] >>> {topic}: {message}")
             return f'sent "{message}" to {topic}'
+        if tool == "refuse":
+            r.led_icon("x")
+            topic = (a.get("topic") or "").strip()
+            topic = self.t_reply if topic.lower() in ("", "reply", "me", "back", "you") else topic
+            message = a.get("message") or "Sorry, I can't do that."
+            self.pub(topic, message)
+            print(f"[mqtt] >>> {topic}: {message}")
+            return f'refused: "{message}"'
         return f"unknown tool {tool}, skipped"
 
     def repair(self, command, steps):
@@ -188,7 +213,7 @@ class Agent:
         but the plan never sends MQTT, read the sensors they mentioned and reply."""
         c = command.lower()
         wants_reply = re.search(r"\b(tell|send|reply|report|let \w+ know|mqtt|notify)\b", c)
-        if not wants_reply or any(s.get("tool") == "mqtt_send" for s in steps):
+        if not wants_reply or any(s.get("tool") in ("mqtt_send", "refuse") for s in steps):
             return steps
         steps = list(steps)
         have = {s.get("tool") for s in steps}
@@ -207,6 +232,7 @@ class Agent:
     def worker(self):
         while True:
             command = self.jobs.get()
+            self.stop_flag.clear()          # only a stop newer than this command counts
             self.last_command = command
             self.set_state("thinking", f'LLM planning: "{command}"')
             plan, info = self.planner.plan(command)
@@ -219,6 +245,10 @@ class Agent:
 
             values, results = {}, []
             for i, s in enumerate(steps, 1):
+                if self.stop_flag.is_set():
+                    results.append({"step": s, "result": "skipped: stopped"})
+                    print(f"      -> step {i} skipped: stopped")
+                    continue
                 self.set_state("executing", f"step {i}/{len(steps)}: {s.get('tool')} {json.dumps(s.get('args', {}))}")
                 try:
                     res = self.run_step(s, values)
