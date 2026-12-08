@@ -1,0 +1,7 @@
+# large downloads - see README "Setup"
+models/
+llama-*-bin-*/
+llama-*-bin-*.zip
+# runtime
+*.log
+__pycache__/
