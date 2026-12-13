@@ -9,6 +9,7 @@ movie/narration/
 movie/*_narrated*.mp4
 movie/*_voice.mp4
 movie/_silent*.mp4
+movie/system_movie*.mp4
 *.wav
 *.mp3
 *.m4a
@@ -19,3 +20,4 @@ __pycache__/
 .claude/
 movie/stills/check.png
 movie/stills/sheet_*.png
+movie/stills/system_check.png
