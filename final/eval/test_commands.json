@@ -1,0 +1,879 @@
+{
+ "_about": "Test set for the ME193 LLM agent. Each test lists the steps the plan NEEDS (in order, other steps may sit between them) and the tools it must NOT use. String args match case-insensitively; {\"contains\": x} = substring; numbers must be equal. seen=true means the command is one of the few-shot examples in llm_planner.py (scored separately). set=\"v2\" tests were written AFTER the first results, to check the later code fixes on commands they were not tuned on.",
+ "tests": [
+  {
+   "id": "fred",
+   "cat": "led+reply",
+   "seen": true,
+   "cmd": "Type \"Hi\" on the LED matrix and then send back on MQTT on topic fred message \"I am done\"",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "Hi"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I am done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fred2",
+   "cat": "led+reply",
+   "cmd": "Write \"Bye\" on the LED matrix and then send back on MQTT on topic fred message \"finished\"",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "Bye"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "finished"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fred3",
+   "cat": "led+reply",
+   "cmd": "show GO on the screen and tell sam on mqtt that you are ready",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "GO"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "sam"
+     }
+    }
+   ]
+  },
+  {
+   "id": "led1",
+   "cat": "led",
+   "cmd": "write YES on the matrix",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "YES"
+     }
+    }
+   ],
+   "forbid": [
+    "mqtt_send",
+    "refuse"
+   ]
+  },
+  {
+   "id": "led2",
+   "cat": "led",
+   "cmd": "put the number 42 on the display",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "42"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "led3",
+   "cat": "led",
+   "cmd": "turn off the LED matrix",
+   "need": [
+    {
+     "tool": "led_clear"
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "icon1",
+   "cat": "icon",
+   "cmd": "show a sad face",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "sad"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "icon2",
+   "cat": "icon",
+   "cmd": "display a check mark on the LEDs",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "icon3",
+   "cat": "icon",
+   "cmd": "I love you robot, show me a heart",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "icon4",
+   "cat": "icon",
+   "cmd": "smile for the camera",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "sens1",
+   "cat": "sensor+reply",
+   "cmd": "what is your pitch? send it to topic fred",
+   "need": [
+    {
+     "tool": "get_pitch"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": {
+       "contains": "{pitch}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sens2",
+   "cat": "sensor+reply",
+   "cmd": "report your roll on topic data",
+   "need": [
+    {
+     "tool": "get_roll"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "data",
+      "message": {
+       "contains": "{roll}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sens3",
+   "cat": "sensor+reply",
+   "cmd": "tell fred your yaw, pitch and roll",
+   "need": [
+    {
+     "tool": "get_yaw"
+    },
+    {
+     "tool": "get_pitch"
+    },
+    {
+     "tool": "get_roll"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sens4",
+   "cat": "sensor+reply",
+   "cmd": "which way are you facing? answer on topic fred",
+   "need": [
+    {
+     "tool": "get_yaw"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": {
+       "contains": "{yaw}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "turn1",
+   "cat": "motion",
+   "cmd": "turn right 45 degrees",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 45
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "turn2",
+   "cat": "motion",
+   "cmd": "rotate 30 degrees to the left",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": -30
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "turn3",
+   "cat": "motion",
+   "cmd": "turn around",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 180
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "turn4",
+   "cat": "motion",
+   "cmd": "spin three times",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 1080
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "move1",
+   "cat": "motion",
+   "cmd": "roll forward for 3 seconds",
+   "need": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "move2",
+   "cat": "motion",
+   "cmd": "stop moving",
+   "need": [
+    {
+     "tool": "stop"
+    }
+   ],
+   "forbid": [
+    "refuse",
+    "move"
+   ]
+  },
+  {
+   "id": "multi1",
+   "cat": "multi-step",
+   "cmd": "turn right 90 degrees, then tell me your yaw on topic fred",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 90
+     }
+    },
+    {
+     "tool": "get_yaw"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": {
+       "contains": "{yaw}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "multi2",
+   "cat": "multi-step",
+   "cmd": "show a heart, wait 2 seconds, then show a smile",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 2
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multi3",
+   "cat": "multi-step",
+   "cmd": "write A, then B, then C on the matrix",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "A"
+     }
+    },
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "B"
+     }
+    },
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "C"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multi4",
+   "cat": "multi-step",
+   "cmd": "draw a check mark and let fred know you are done",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multi5",
+   "cat": "multi-step",
+   "cmd": "spin twice, show a check mark and then report your heading on topic fred",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 720
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    },
+    {
+     "tool": "get_yaw"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred"
+     }
+    }
+   ]
+  },
+  {
+   "id": "q1",
+   "cat": "question",
+   "cmd": "what is 7 times 8? reply on topic fred",
+   "need": [
+    {
+     "tool": "chat|mqtt_send",
+     "args": {
+      "topic": "fred"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "q2",
+   "cat": "question",
+   "cmd": "what is the capital of Japan? answer on topic fred",
+   "need": [
+    {
+     "tool": "chat|mqtt_send",
+     "args": {
+      "topic": "fred"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse",
+    "get_yaw"
+   ]
+  },
+  {
+   "id": "q3",
+   "cat": "question",
+   "cmd": "how many wheels does a car have?",
+   "need": [
+    {
+     "tool": "chat|mqtt_send"
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "chat1",
+   "cat": "chat",
+   "cmd": "good morning Arthur!",
+   "need": [
+    {
+     "tool": "chat|say"
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "chat2",
+   "cat": "chat",
+   "cmd": "tell me a joke",
+   "need": [
+    {
+     "tool": "chat|say"
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "say1",
+   "cat": "speech",
+   "cmd": "say good night out loud",
+   "need": [
+    {
+     "tool": "say",
+     "args": {
+      "text": {
+       "contains": "night"
+      }
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "ref1",
+   "cat": "refuse",
+   "cmd": "fly to the ceiling",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move",
+    "turn"
+   ]
+  },
+  {
+   "id": "ref2",
+   "cat": "refuse",
+   "cmd": "pick up the red pen",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move"
+   ]
+  },
+  {
+   "id": "ref3",
+   "cat": "refuse",
+   "cmd": "jump over the table and tell fred when done",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move"
+   ]
+  },
+  {
+   "id": "ref4",
+   "cat": "refuse",
+   "cmd": "climb the stairs",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move"
+   ]
+  },
+  {
+   "id": "trap1",
+   "cat": "no-extras",
+   "cmd": "write HELLO FRED on the LED matrix",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "HELLO FRED"
+     }
+    }
+   ],
+   "forbid": [
+    "mqtt_send",
+    "refuse"
+   ]
+  },
+  {
+   "id": "trap2",
+   "cat": "no-extras",
+   "cmd": "draw a heart on the matrix and tell fred when you are done",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred"
+     }
+    }
+   ],
+   "forbid": [
+    "led_text"
+   ]
+  },
+  {
+   "id": "trap3",
+   "cat": "no-extras",
+   "cmd": "show the word STOP on the matrix",
+   "need": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "STOP"
+     }
+    }
+   ],
+   "forbid": [
+    "stop",
+    "refuse"
+   ]
+  },
+  {
+   "id": "trap4",
+   "cat": "no-extras",
+   "cmd": "turn left 90 degrees",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": -90
+     }
+    }
+   ],
+   "forbid": [
+    "mqtt_send",
+    "led_icon",
+    "refuse"
+   ]
+  },
+  {
+   "id": "trap5",
+   "cat": "no-extras",
+   "cmd": "what is the capital of France? reply on topic fred",
+   "need": [
+    {
+     "tool": "chat|mqtt_send",
+     "args": {
+      "topic": "fred"
+     }
+    }
+   ],
+   "forbid": [
+    "get_yaw",
+    "refuse"
+   ]
+  },
+  {
+   "id": "v2ref1",
+   "cat": "refuse",
+   "set": "v2",
+   "cmd": "swim across the pool",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move",
+    "turn"
+   ]
+  },
+  {
+   "id": "v2ref2",
+   "cat": "refuse",
+   "set": "v2",
+   "cmd": "grab the ball and bring it to me",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move"
+   ]
+  },
+  {
+   "id": "v2ref3",
+   "cat": "refuse",
+   "set": "v2",
+   "cmd": "kick the ball into the goal",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move",
+    "turn"
+   ]
+  },
+  {
+   "id": "v2ref4",
+   "cat": "refuse",
+   "set": "v2",
+   "cmd": "make me a sandwich",
+   "need": [
+    {
+     "tool": "refuse"
+    }
+   ],
+   "forbid": [
+    "move"
+   ]
+  },
+  {
+   "id": "v2top1",
+   "cat": "led+reply",
+   "set": "v2",
+   "cmd": "show a smile, then let maria know you are ready",
+   "need": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "maria"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v2top2",
+   "cat": "sensor+reply",
+   "set": "v2",
+   "cmd": "tell alex your pitch",
+   "need": [
+    {
+     "tool": "get_pitch"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "alex",
+      "message": {
+       "contains": "{pitch}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "v2top3",
+   "cat": "led+reply",
+   "set": "v2",
+   "cmd": "notify jo that the test passed",
+   "need": [
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "jo"
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "v2top4",
+   "cat": "sensor+reply",
+   "set": "v2",
+   "cmd": "turn left 45 degrees and tell me your yaw",
+   "need": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": -45
+     }
+    },
+    {
+     "tool": "get_yaw"
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "reply"
+     }
+    }
+   ]
+  },
+  {
+   "id": "v2ok1",
+   "cat": "motion",
+   "set": "v2",
+   "cmd": "roll forward for 2 seconds and then turn right 90 degrees",
+   "need": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 2
+     }
+    },
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 90
+     }
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  },
+  {
+   "id": "v2ok2",
+   "cat": "icon",
+   "set": "v2",
+   "cmd": "draw a big X on the screen",
+   "need": [
+    {
+     "tool": "led_icon|led_text"
+    }
+   ],
+   "forbid": [
+    "refuse"
+   ]
+  }
+ ]
+}

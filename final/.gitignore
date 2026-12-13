@@ -2,6 +2,20 @@
 models/
 llama-*-bin-*/
 llama-*-bin-*.zip
+# private: recordings of my voice and everything cloned from them
+voice_samples/
+voice_ref/
+movie/narration/
+movie/*_narrated*.mp4
+movie/*_voice.mp4
+movie/_silent*.mp4
+*.wav
+*.mp3
+*.m4a
 # runtime
 *.log
 __pycache__/
+.venv*/
+.claude/
+movie/stills/check.png
+movie/stills/sheet_*.png

@@ -69,9 +69,10 @@ def text_to_rows(text):
 class SimRobot:
     """Simulated UNO Q robot. Every public method = one skill the LLM can call."""
 
-    def __init__(self, on_display=None, stop_event=None):
+    def __init__(self, on_display=None, stop_event=None, speaker=None):
         import threading
         self.stop_event = stop_event or threading.Event()
+        self.speaker = speaker
         self.yaw = 0.0
         self.pitch = 0.0
         self.roll = 0.0
@@ -128,7 +129,7 @@ class SimRobot:
 
     # ---------- motors ----------
     def turn(self, degrees):
-        degrees = max(-720.0, min(720.0, float(degrees)))
+        degrees = max(-1800.0, min(1800.0, float(degrees)))
         self.moving = True
         dur = min(abs(degrees) / 180.0, 2.0)          # pretend it takes time
         t0 = time.time()
@@ -160,3 +161,14 @@ class SimRobot:
         if self.stop_event.wait(seconds):
             return "wait interrupted by STOP"
         return f"waited {seconds:.1f}s"
+
+    # ---------- voice ----------
+    def say(self, text):
+        if self.speaker:
+            self.speaker.say(text)
+        else:
+            print(f'[say] "{text}"')
+        return f'said "{text}"'
+
+    def close(self):
+        pass

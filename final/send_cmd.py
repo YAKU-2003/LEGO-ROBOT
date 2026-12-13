@@ -18,6 +18,8 @@ ap.add_argument("--name", default="yash")
 ap.add_argument("--listen", action="append", default=["fred"],
                 help="extra topic(s) to listen on for replies (default: fred)")
 ap.add_argument("--wait", type=float, default=30, help="seconds to listen for replies")
+ap.add_argument("--broker", default="test.mosquitto.org")
+ap.add_argument("--port", type=int, default=8080)
 args = ap.parse_args()
 
 base = f"ME193/q/{args.name}"
@@ -40,7 +42,7 @@ def on_message(client, userdata, msg):
 
 
 c.on_connect, c.on_message = on_connect, on_message
-c.connect("test.mosquitto.org", 8080)
+c.connect(args.broker, args.port)
 c.loop_start()
 time.sleep(args.wait)
 c.loop_stop()

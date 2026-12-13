@@ -1,0 +1,6 @@
+-r requirements.txt
+spherov2
+bleak
+numpy
+opencv-python
+pywin32

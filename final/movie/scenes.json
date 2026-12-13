@@ -1,0 +1,80 @@
+[
+ {
+  "scene": 1,
+  "name": "Title",
+  "start_s": 0,
+  "length_s": 7
+ },
+ {
+  "scene": 2,
+  "name": "The idea",
+  "start_s": 7,
+  "length_s": 14
+ },
+ {
+  "scene": 3,
+  "name": "Guess the next word",
+  "start_s": 21,
+  "length_s": 14
+ },
+ {
+  "scene": 4,
+  "name": "Tokens",
+  "start_s": 35,
+  "length_s": 16
+ },
+ {
+  "scene": 5,
+  "name": "Embeddings",
+  "start_s": 51,
+  "length_s": 17
+ },
+ {
+  "scene": 6,
+  "name": "Attention: query, key, value",
+  "start_s": 68,
+  "length_s": 19
+ },
+ {
+  "scene": 7,
+  "name": "Real attention",
+  "start_s": 87,
+  "length_s": 21
+ },
+ {
+  "scene": 8,
+  "name": "Feed-forward",
+  "start_s": 108,
+  "length_s": 14
+ },
+ {
+  "scene": 9,
+  "name": "28 layers",
+  "start_s": 122,
+  "length_s": 19
+ },
+ {
+  "scene": 10,
+  "name": "Score and pick",
+  "start_s": 141,
+  "length_s": 14
+ },
+ {
+  "scene": 11,
+  "name": "Loop",
+  "start_s": 155,
+  "length_s": 16
+ },
+ {
+  "scene": 12,
+  "name": "The plan runs",
+  "start_s": 171,
+  "length_s": 14
+ },
+ {
+  "scene": 13,
+  "name": "End",
+  "start_s": 185,
+  "length_s": 10
+ }
+]

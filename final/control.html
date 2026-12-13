@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arthur · LLM robot control</title>
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #fff; --ink: #1d1d1b; --muted: #6b6860; --line: #e4e0d6;
+    --accent: #b3261e; --accent-soft: #fbeae8; --ok: #2e7d32; --warn: #b26a00;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161514; --card: #201f1d; --ink: #ecebe6; --muted: #a29e94; --line: #34322e;
+            --accent: #ff6b5e; --accent-soft: #3a2320; --ok: #6ccf72; --warn: #f0b04a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 24px 10px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; }
+  header h1 { margin: 0; font-size: 22px; }
+  header .sub { color: var(--muted); }
+  nav { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--line); }
+  nav button { background: none; border: 0; padding: 10px 14px; font: inherit; color: var(--muted);
+               border-bottom: 2px solid transparent; cursor: pointer; }
+  nav button.on { color: var(--ink); border-color: var(--accent); font-weight: 600; }
+  main { padding: 18px 24px 40px; max-width: 1400px; }
+  .tab { display: none; } .tab.on { display: block; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  .card h3 { margin: 14px 0 6px; font-size: 14px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  input[type=text], textarea, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line);
+         border-radius: 7px; background: var(--bg); color: var(--ink); font: inherit; }
+  textarea { min-height: 64px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > input[type=text] { flex: 1; min-width: 140px; }
+  button.btn { padding: 8px 14px; border-radius: 7px; border: 1px solid var(--line); background: var(--card);
+               color: var(--ink); font: inherit; cursor: pointer; }
+  button.btn:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.stop { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; padding: 10px 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 13px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line);
+          background: var(--bg); cursor: pointer; color: var(--ink); }
+  .chip:hover { border-color: var(--accent); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600;
+          background: var(--accent-soft); color: var(--accent); }
+  .pill.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); word-break: break-word; }
+  .feed { max-height: 520px; overflow: auto; font-size: 13.5px; }
+  .msg { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .msg .t { color: var(--muted); font-family: var(--mono); font-size: 12px; margin-right: 6px; }
+  .msg .who { font-weight: 600; margin-right: 6px; }
+  .msg.cmd .who { color: var(--ink); } .msg.reply .who { color: var(--ok); }
+  .msg.arthur .who { color: var(--accent); } .msg.event .who { color: var(--warn); }
+  .plan { font-family: var(--mono); font-size: 12.5px; margin: 4px 0 0 18px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .stat .n { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .tokens { display: flex; flex-wrap: wrap; gap: 3px; font-family: var(--mono); font-size: 12.5px; line-height: 1.2; }
+  .tok { padding: 3px 4px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line);
+         white-space: pre; cursor: default; position: relative; }
+  .tok sub { font-size: 9.5px; color: var(--muted); margin-left: 3px; }
+  .tok:hover { outline: 2px solid var(--ink); }
+  #tip { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: var(--bg);
+         padding: 8px 10px; border-radius: 6px; font: 12px/1.5 var(--mono); display: none; max-width: 340px; }
+  .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  pre { background: var(--bg); padding: 10px; border-radius: 7px; overflow: auto; font: 12.5px/1.45 var(--mono); margin: 6px 0 0; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+  .flow .box { flex: 1 1 150px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; }
+  .flow .box b { display: block; margin-bottom: 3px; }
+  .flow .arr { align-self: center; color: var(--muted); }
+  ol.steps li { margin-bottom: 8px; }
+  .live { font-family: var(--mono); background: var(--accent-soft); color: var(--accent); padding: 0 5px; border-radius: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); margin-right: 6px; }
+  .dot.on { background: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Arthur · LLM robot</h1>
+  <span class="sub">ME193 final · Qwen2.5 on llama.cpp · Sphero BOLT / UNO Q · MQTT</span>
+  <span class="small" style="margin-left:auto"><span id="dot" class="dot"></span><span id="connText">not connected</span></span>
+</header>
+<nav>
+  <button data-tab="control" class="on">Control</button>
+  <button data-tab="llm">LLM live</button>
+  <button data-tab="how">How it works</button>
+  <button data-tab="setup">Connection</button>
+</nav>
+<main>
+
+<!-- ============================ CONTROL ============================ -->
+<section id="control" class="tab on">
+  <div class="grid">
+    <div class="card">
+      <h2>Tell Arthur what to do</h2>
+      <p class="muted small" style="margin-top:0">Plain English. The LLM turns it into a plan of tool calls. Press Enter to send.</p>
+      <div class="row">
+        <input id="cmd" type="text" placeholder='e.g. turn right 90 degrees and tell me your yaw on topic fred'>
+        <button class="btn primary" id="sendCmd">Send</button>
+      </div>
+      <div class="chips" id="quick"></div>
+      <h3>Make Arthur say something</h3>
+      <p class="muted small" style="margin-top:0">Speaks these exact words in the voice, with no LLM (sent as <code>/say …</code>).</p>
+      <div class="row">
+        <input id="say" type="text" placeholder="Well. Didn't hear you come in.">
+        <button class="btn" id="sendSay">Say it</button>
+      </div>
+      <h3>Mood (honor)</h3>
+      <div class="row">
+        <input id="honor" type="range" min="-100" max="100" step="5" value="0" style="flex:1">
+        <span id="honorVal" class="live">0</span>
+        <button class="btn" id="setHonor">Set</button>
+      </div>
+      <p class="muted small">Low honor: grumpy, short replies. High: friendly. Petting him lowers it.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn stop" id="stopBtn">STOP</button>
+        <button class="btn" id="statusBtn">/status</button>
+        <span class="muted small">Stop skips the LLM and halts at once.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Robot status <span id="statePill" class="pill">offline</span></h2>
+      <dl class="kv" id="statusKv"></dl>
+      <h3>Token use this session</h3>
+      <div class="stats" id="totals"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Conversation and events</h2>
+      <button class="btn small" id="clearFeed">Clear</button>
+    </div>
+    <div class="feed" id="feed"></div>
+  </div>
+</section>
+
+<!-- ============================ LLM LIVE ============================ -->
+<section id="llm" class="tab">
+  <div class="grid">
+    <div class="card">
+      <h2>Last planner call</h2>
+      <p class="muted small" style="margin-top:0" id="lpCmd">Send a command to see the LLM work.</p>
+      <h3>1 · Your command, split into tokens</h3>
+      <div class="tokens" id="inTokens"><span class="muted small">—</span></div>
+      <p class="muted small">Each chip is one token (number = its id in the 151,936-token vocabulary). The model never sees letters, only these ids.</p>
+      <h3>2 · Tokens the model generated, one at a time</h3>
+      <div class="tokens" id="outTokens"><span class="muted small">—</span></div>
+      <div class="legend">
+        <span><i style="background:#2e7d3255"></i>model was sure (&gt; 90%)</span>
+        <span><i style="background:#b26a0055"></i>50–90%</span>
+        <span><i style="background:#b3261e55"></i>unsure (&lt; 50%)</span>
+        <span>hover a token to see what else it considered</span>
+      </div>
+      <h3>3 · Plan after the code safety checks</h3>
+      <pre id="planOut">—</pre>
+    </div>
+
+    <div class="card">
+      <h2>Where the time and tokens went</h2>
+      <div class="stats" id="lastStats"></div>
+      <h3>Prompt tokens</h3>
+      <div class="bar" id="promptBar"></div>
+      <div class="legend">
+        <span><i style="background:#8a8576"></i>reused from the KV cache</span>
+        <span><i style="background:#b3261e"></i>newly processed (prefill)</span>
+      </div>
+      <p class="muted small" id="cacheNote">The system prompt and examples are the same every time, so their attention keys/values are kept in the KV cache. Only the new command has to be processed.</p>
+      <h3>Last persona (Arthur's voice) call</h3>
+      <dl class="kv" id="personaKv"><dt>—</dt><dd>no persona reply yet</dd></dl>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Recent LLM calls</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Job</th><th>Input</th><th class="num">Prompt</th><th class="num">Cached</th>
+        <th class="num">New</th><th class="num">Generated</th><th class="num">Prefill tok/s</th><th class="num">Generate tok/s</th><th class="num">Total</th></tr></thead>
+      <tbody id="calls"><tr><td colspan="10" class="muted">none yet</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================ HOW IT WORKS ============================ -->
+<section id="how" class="tab">
+  <div class="card">
+    <h2>The whole system</h2>
+    <div class="flow">
+      <div class="box"><b>1 · MQTT</b>Professor (or this page) publishes to <code id="cmdTopic">ME193/q/arthur/cmd</code></div><div class="arr">→</div>
+      <div class="box"><b>2 · Planner LLM</b>Qwen2.5 writes a JSON plan. A grammar from the JSON schema blocks any token that would break it.</div><div class="arr">→</div>
+      <div class="box"><b>3 · Safety code</b>Plain Python fixes spin counts, drops steps nobody asked for, refuses impossible tasks, fixes reply topics.</div><div class="arr">→</div>
+      <div class="box"><b>4 · Skills</b>LED matrix, IMU-checked turns, moves, find_lenny (camera + A* + state machine), MQTT reply.</div><div class="arr">→</div>
+      <div class="box"><b>5 · Persona LLM</b>Same model, second call: writes what Arthur says, in character, from his mood and situation.</div><div class="arr">→</div>
+      <div class="box"><b>6 · Voice</b>Chatterbox speaks it in a voice cloned from Yash's own recording.</div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h2>Transformers used</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Where</th><th>Job</th></tr></thead>
+        <tbody>
+          <tr><td><b>Qwen2.5-1.5B-Instruct</b><br><span class="muted small">decoder-only transformer, Q4_K_M</span></td><td>Laptop CPU, llama.cpp</td><td>Planner (JSON tool calls) and persona (Arthur's lines). One model, two jobs, two server slots.</td></tr>
+          <tr><td><b>Qwen2.5-0.5B-Instruct</b><br><span class="muted small">same architecture, smaller</span></td><td>UNO Q (ARM Linux), llama.cpp</td><td>The same planner on the board, driving its own 8×13 LED matrix.</td></tr>
+          <tr><td><b>Chatterbox TTS</b><br><span class="muted small">transformer-based speech model</span></td><td>Laptop GPU (RTX 5050)</td><td>Text → speech in the cloned voice. A Llama-style transformer turns text into speech tokens; later stages turn those into audio. (Check its model card for exact sizes.)</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small">Not neural networks: the camera vision (OpenCV color thresholds), A* path planning, the state machine, closed-loop turns, petting detection and the safety checks.</p>
+    </div>
+
+    <div class="card">
+      <h2>The running model, read from its file</h2>
+      <dl class="kv" id="modelKv"><dt>—</dt><dd>waiting for the agent (topic …/model)</dd></dl>
+      <h3>Compared with the UNO Q model</h3>
+      <table id="cmpTable">
+        <thead><tr><th></th><th class="num">1.5B (laptop)</th><th class="num">0.5B (UNO Q)</th></tr></thead>
+        <tbody>
+          <tr><td>Layers (transformer blocks)</td><td class="num">28</td><td class="num">24</td></tr>
+          <tr><td>Hidden size (vector per token)</td><td class="num">1,536</td><td class="num">896</td></tr>
+          <tr><td>Attention heads (query / key-value)</td><td class="num">12 / 2</td><td class="num">14 / 2</td></tr>
+          <tr><td>Head size</td><td class="num">128</td><td class="num">64</td></tr>
+          <tr><td>Feed-forward size</td><td class="num">8,960</td><td class="num">4,864</td></tr>
+          <tr><td>Vocabulary</td><td class="num">151,936</td><td class="num">151,936</td></tr>
+          <tr><td>File size (4-bit)</td><td class="num">1,066 MB</td><td class="num">469 MB</td></tr>
+          <tr><td>Test-set accuracy (after safety code)</td><td class="num">95%</td><td class="num">87%</td></tr>
+          <tr><td>Median time per command</td><td class="num">1.7 s laptop</td><td class="num">9.0 s on the board</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>How one token is generated</h2>
+    <ol class="steps">
+      <li><b>Tokenize.</b> The prompt (system rules + tool list + examples + your command) is cut into tokens. Your last command was <span class="live" id="hTok">—</span> tokens; the whole prompt was <span class="live" id="hPrompt">—</span>.</li>
+      <li><b>Embed.</b> Each token id is looked up in a table and becomes a vector of <span class="live" id="hEmb">1536</span> numbers.</li>
+      <li><b>Transformer blocks</b> (<span class="live" id="hLayers">28</span> of them, one after another). Each block:
+        <ul>
+          <li><b>RMSNorm</b> keeps the numbers in a stable range.</li>
+          <li><b>Self-attention:</b> every token builds a <i>query</i>, and compares it with the <i>keys</i> of all earlier tokens to decide what to "look at", then mixes their <i>values</i>. <span class="live" id="hHeads">12</span> query heads look for different things at once. They share only <span class="live" id="hKv">2</span> key/value heads (grouped-query attention), which makes the KV cache 6× smaller. Position comes from <b>RoPE</b>: rotating the query/key vectors by an angle that depends on the position.</li>
+          <li><b>Feed-forward (SwiGLU):</b> each token's vector is expanded to <span class="live" id="hFfn">8960</span> numbers, gated, and squeezed back. This is where most of the "knowledge" sits.</li>
+          <li>Both parts are added back onto the input (residual connections).</li>
+        </ul></li>
+      <li><b>Logits.</b> The last token's final vector is multiplied by the vocabulary table, giving a score for each of the 151,936 possible next tokens. Softmax turns the scores into probabilities (the % you see on the LLM live tab).</li>
+      <li><b>Grammar mask.</b> llama.cpp turns the plan's JSON schema into a grammar and sets the probability of every token that would break it to zero. So the planner can only write a valid plan with real tool names.</li>
+      <li><b>Pick.</b> The planner uses temperature 0: always the most likely allowed token. The persona uses temperature 0.65 so Arthur doesn't repeat himself.</li>
+      <li><b>Repeat.</b> The new token is appended, its keys/values go into the KV cache, and steps 2–6 run again for just that one token, until the JSON is complete. Generating runs at about <span class="live" id="hGen">—</span> tokens/s here; reading the prompt (prefill) is much faster, <span class="live" id="hPre">—</span> tokens/s, because all prompt tokens are processed in parallel.</li>
+    </ol>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h2>Why the small model, plus code</h2>
+      <p>1.5B is smarter (92% raw vs 69% on unseen test commands) but takes 50–120 s per command on the UNO Q. 0.5B answers in about 9 s there. The plain-code safety checks lift 0.5B from 69% to 87%, closing most of the gap. The same model scores the same on laptop and board; only speed changes.</p>
+    </div>
+    <div class="card">
+      <h2>Known limits</h2>
+      <ul class="small">
+        <li>Small models copy the examples: extra steps, wrong numbers (spins), occasional wrong tool.</li>
+        <li>The persona varies between tries and sometimes comes out flat.</li>
+        <li>Each command costs about 1–2 s on the laptop, about 9–15 s on the UNO Q.</li>
+        <li>The public MQTT broker has no security; anyone can send commands.</li>
+        <li>find_lenny needs the overhead camera and good lighting; shadows can look like petting.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SETUP ============================ -->
+<section id="setup" class="tab">
+  <div class="card" style="max-width:640px">
+    <h2>Connection</h2>
+    <label>Broker</label>
+    <select id="broker">
+      <option value="wss://broker.hivemq.com:8884/mqtt">broker.hivemq.com (backup, in use now)</option>
+      <option value="wss://test.mosquitto.org:8081/mqtt">test.mosquitto.org (the class broker)</option>
+    </select>
+    <label>Robot name (topic ME193/q/&lt;name&gt;/…)</label>
+    <input id="robotName" type="text" value="arthur">
+    <label>Also listen to these reply topics (comma separated)</label>
+    <input id="extraTopics" type="text" value="fred">
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="connectBtn">Connect</button></div>
+    <p class="muted small">Laptop agent with Arthur: name <code>arthur</code>. UNO Q board agent: name <code>yash</code>. The agent must use the same broker.</p>
+  </div>
+</section>
+</main>
+<div id="tip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const now = () => new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+const fmt = n => n == null ? "—" : Number(n).toLocaleString();
+
+// ---- tabs ----
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === b.dataset.tab));
+});
+
+// ---- quick commands ----
+const QUICK = [
+  'Type "Hi" on the LED matrix and then send back on MQTT on topic fred message "I am done"',
+  "turn right 90 degrees and tell me your yaw on topic fred",
+  "spin around twice and show a check mark",
+  "draw a heart and say hello to the class",
+  "hey Arthur, how are you feeling today?",
+  "go find Lenny and tell fred when you've got him",
+  "what is the capital of France? reply on topic fred",
+  "do a backflip",
+];
+QUICK.forEach(q => { const c = document.createElement("button"); c.className = "chip"; c.textContent = q;
+  c.onclick = () => { $("cmd").value = q; sendCmd(); }; $("quick").appendChild(c); });
+
+// ---- MQTT ----
+let client = null, base = "ME193/q/arthur";
+function connect() {
+  if (client) client.end(true);
+  const name = $("robotName").value.trim().toLowerCase() || "arthur";
+  base = `ME193/q/${name}`;
+  $("cmdTopic").textContent = base + "/cmd";
+  const url = $("broker").value;
+  $("connText").textContent = "connecting to " + new URL(url).hostname + "…";
+  client = mqtt.connect(url, {clientId: "arthur-page-" + Math.random().toString(16).slice(2, 8), reconnectPeriod: 3000});
+  client.on("connect", () => {
+    $("dot").classList.add("on");
+    $("connText").textContent = `${new URL(url).hostname} · ${base}`;
+    const extra = $("extraTopics").value.split(",").map(s => s.trim()).filter(Boolean);
+    client.subscribe([base + "/#", ...extra]);
+  });
+  client.on("close", () => { $("dot").classList.remove("on"); $("connText").textContent = "disconnected (retrying)"; });
+  client.on("message", onMessage);
+}
+$("connectBtn").onclick = () => { connect(); document.querySelector('nav button[data-tab="control"]').click(); };
+
+function publish(text) {
+  if (!client || !client.connected) { addFeed("event", "page", "Not connected to the broker yet."); return false; }
+  client.publish(base + "/cmd", text);
+  return true;
+}
+function sendCmd() {
+  const t = $("cmd").value.trim(); if (!t) return;
+  if (publish(t)) { addFeed("cmd", "you", esc(t)); $("cmd").value = ""; }
+}
+$("sendCmd").onclick = sendCmd;
+$("cmd").addEventListener("keydown", e => { if (e.key === "Enter") sendCmd(); });
+function sendSay() {
+  const t = $("say").value.trim(); if (!t) return;
+  if (publish("/say " + t)) { addFeed("cmd", "you → say", esc(t)); $("say").value = ""; }
+}
+$("sendSay").onclick = sendSay;
+$("say").addEventListener("keydown", e => { if (e.key === "Enter") sendSay(); });
+$("stopBtn").onclick = () => { if (publish("stop")) addFeed("cmd", "you", "<b>STOP</b>"); };
+$("statusBtn").onclick = () => { if (publish("/status")) addFeed("cmd", "you", "/status"); };
+$("honor").oninput = () => $("honorVal").textContent = $("honor").value;
+$("setHonor").onclick = () => { if (publish("/honor " + $("honor").value)) addFeed("cmd", "you", "/honor " + $("honor").value); };
+$("clearFeed").onclick = () => $("feed").innerHTML = "";
+
+// ---- feed ----
+function addFeed(kind, who, html, extra = "") {
+  const d = document.createElement("div");
+  d.className = "msg " + kind;
+  d.innerHTML = `<span class="t">${now()}</span><span class="who">${esc(who)}</span>${html}${extra}`;
+  $("feed").prepend(d);
+  while ($("feed").children.length > 200) $("feed").lastChild.remove();
+}
+const planHtml = steps => (steps || []).map((s, i) =>
+  `<div class="plan">${i + 1}. ${esc(s.tool)} ${esc(JSON.stringify(s.args || {}))}</div>`).join("");
+
+// ---- incoming ----
+let calls = [];
+function onMessage(topic, payload) {
+  const text = payload.toString();
+  let j = null; try { j = JSON.parse(text); } catch (e) {}
+  const sub = topic.startsWith(base + "/") ? topic.slice(base.length + 1) : null;
+
+  if (sub === "status" && j) return showStatus(j);
+  if (sub === "model" && j) return showModel(j);
+  if (sub === "cmd") return;                                   // our own (or the professor's) command echo
+  if (sub === "llm" && j) return showLLM(j);
+  if (sub === "log" && j) {
+    if (j.event === "say") return addFeed("arthur", "Arthur says", "“" + esc(j.said) + "”");
+    if (j.event) return addFeed("event", j.event, `${esc(j.said ? "“" + j.said + "”" : "")} <span class="muted small">honor ${esc(j.honor)}</span>`);
+    if (j.command) return addFeed("event", "done", `<span class="muted">${esc(j.command)}</span>`,
+      `<div class="plan">→ ${esc((j.results || []).map(r => r.result).join(" · "))}</div>`);
+    return;
+  }
+  if (sub === "reply") return addFeed("reply", "reply", esc(text));
+  if (sub === null) return addFeed("reply", topic, esc(text));   // e.g. fred
+}
+
+function showStatus(s) {
+  const pill = $("statePill");
+  pill.textContent = s.running === false ? "offline" : (s.state || "?");
+  pill.className = "pill" + (s.state === "idle" ? " ok" : "");
+  const rows = [["Doing", s.doing], ["Last command", s.last_command], ["LED", s.led], ["Yaw", s.yaw != null ? s.yaw + "°" : null],
+    ["Honor", s.honor], ["Bumps", s.bumps], ["Queue", s.queue], ["Commands done", s.commands_done],
+    ["Model", s.model], ["Body", s.robot], ["Up", s.uptime_s != null ? Math.round(s.uptime_s / 60) + " min" : null]];
+  $("statusKv").innerHTML = rows.filter(r => r[1] != null && r[1] !== "").map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  if (s.honor != null && document.activeElement !== $("honor")) { $("honor").value = s.honor; $("honorVal").textContent = s.honor; }
+  if (s.llm_totals) showTotals(s.llm_totals);
+}
+function showTotals(t) {
+  const items = [["LLM calls", t.calls], ["Prompt tokens", t.prompt_tokens], ["…from cache", t.cached_tokens],
+    ["Generated tokens", t.completion_tokens], ["LLM time", ((t.prefill_ms + t.generate_ms) / 1000).toFixed(1) + " s"]];
+  $("totals").innerHTML = items.map(([l, n]) => `<div class="stat"><div class="n">${typeof n === "number" ? fmt(n) : n}</div><div class="l">${l}</div></div>`).join("");
+}
+
+function showModel(m) {
+  const rows = [["Name", m.name], ["Architecture", m.architecture], ["File", `${m.file} (${fmt(m.file_mb)} MB)`],
+    ["Quantization", m.quantization], ["Layers", m.layers], ["Hidden size", m.hidden_size], ["Feed-forward size", m.ffn_size],
+    ["Attention heads", `${m.attention_heads} query / ${m.kv_heads} key-value (head size ${m.head_dim})`],
+    ["Vocabulary", fmt(m.vocab_size) + " tokens (" + m.tokenizer + " BPE)"], ["Trained context", fmt(m.context_trained) + " tokens"],
+    ["Context used here", fmt(m.context_window) + " tokens, " + m.parallel_slots + " slots"], ["RoPE base", fmt(m.rope_freq_base)],
+    ["Engine", m.engine], ["Planner", m.planner_settings], ["Persona", m.persona_settings], ["Voice", m.voice], ["Body", m.robot]];
+  $("modelKv").innerHTML = rows.filter(r => r[1] != null).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  if (m.hidden_size) { $("hEmb").textContent = fmt(m.hidden_size); $("hLayers").textContent = m.layers;
+    $("hHeads").textContent = m.attention_heads; $("hKv").textContent = m.kv_heads; $("hFfn").textContent = fmt(m.ffn_size); }
+}
+
+function probColor(p) { return p > 0.9 ? "#2e7d3240" : p > 0.5 ? "#b26a0040" : "#b3261e45"; }
+function showLLM(j) {
+  calls.unshift(j); calls = calls.slice(0, 30);
+  if (j.totals) showTotals(j.totals);
+  if (j.kind === "planner") {
+    $("lpCmd").innerHTML = `Command: <b>${esc(j.command)}</b> · ${esc(j.model || "")} · ${j.latency_s}s`;
+    $("inTokens").innerHTML = (j.input_tokens || []).map(([id, p]) => `<span class="tok">${esc(p)}<sub>${id}</sub></span>`).join("") || "—";
+    $("outTokens").innerHTML = (j.token_probs || []).map(([t, p, alts], i) =>
+      `<span class="tok" style="background:${probColor(p)}" data-i="${i}">${esc(t)}</span>`).join("") || "—";
+    $("outTokens").dataset.call = "0";
+    $("planOut").textContent = (j.plan || []).map((s, i) => `${i + 1}. ${s.tool} ${JSON.stringify(s.args || {})}`).join("\n") || "(empty plan)";
+    const changed = JSON.stringify(j.plan) !== JSON.stringify(j.raw_plan);
+    if (changed) $("planOut").textContent += "\n\n(the safety code changed the LLM's plan; raw plan was:)\n" +
+      (j.raw_plan || []).map((s, i) => `${i + 1}. ${s.tool} ${JSON.stringify(s.args || {})}`).join("\n");
+    $("hTok").textContent = (j.input_tokens || []).length; $("hPrompt").textContent = fmt(j.prompt_tokens);
+    $("hGen").textContent = j.generate_tok_s; $("hPre").textContent = j.prefill_tok_s;
+    const stats = [["Prompt tokens", fmt(j.prompt_tokens)], ["Reused (cache)", fmt(j.cached_tokens)], ["New (prefill)", fmt(j.new_prompt_tokens)],
+      ["Generated", fmt(j.completion_tokens)], ["Prefill", j.prefill_ms + " ms"], ["Generate", j.generate_ms + " ms"],
+      ["Prefill speed", j.prefill_tok_s + " tok/s"], ["Generate speed", j.generate_tok_s + " tok/s"]];
+    $("lastStats").innerHTML = stats.map(([l, n]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    const pt = j.prompt_tokens || 1, c = j.cached_tokens || 0;
+    $("promptBar").innerHTML = `<span style="width:${100 * c / pt}%;background:#8a8576"></span><span style="width:${100 * (pt - c) / pt}%;background:#b3261e"></span>`;
+    $("cacheNote").textContent = `${fmt(c)} of ${fmt(pt)} prompt tokens (${Math.round(100 * c / pt)}%) came from the KV cache: the system prompt and examples are identical every time, so only ${fmt(pt - c)} new tokens had to go through the 28 layers.`;
+    addFeed("event", "LLM plan", `<span class="muted small">${j.completion_tokens} tokens in ${j.latency_s}s</span>`, planHtml(j.plan));
+  } else {
+    $("personaKv").innerHTML = [["Situation", j.situation], ["Mood (honor)", j.honor], ["Said", "“" + (j.text || "") + "”"],
+      ["Source", j.source], ["Tokens", `${fmt(j.prompt_tokens)} in (${fmt(j.cached_tokens)} cached) → ${fmt(j.completion_tokens)} out`],
+      ["Time", j.latency_s + " s"]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+    if (j.text) addFeed("arthur", "Arthur", "“" + esc(j.text) + "”", `<span class="muted small"> · ${esc(j.situation)}</span>`);
+  }
+  $("calls").innerHTML = calls.map(c => `<tr><td>${new Date(c.time * 1000).toLocaleTimeString()}</td><td>${c.kind}</td>
+    <td>${esc((c.command || c.situation || "").slice(0, 48))}</td><td class="num">${fmt(c.prompt_tokens)}</td><td class="num">${fmt(c.cached_tokens)}</td>
+    <td class="num">${fmt(c.new_prompt_tokens)}</td><td class="num">${fmt(c.completion_tokens)}</td><td class="num">${c.prefill_tok_s}</td>
+    <td class="num">${c.generate_tok_s}</td><td class="num">${c.latency_s}s</td></tr>`).join("");
+}
+
+// token tooltip: what else the model considered
+const tip = $("tip");
+$("outTokens").addEventListener("mousemove", e => {
+  const el = e.target.closest(".tok"); if (!el) { tip.style.display = "none"; return; }
+  const call = calls.find(c => c.kind === "planner"); if (!call) return;
+  const [t, p, alts] = call.token_probs[+el.dataset.i];
+  tip.innerHTML = `token ${+el.dataset.i + 1}: <b>${esc(JSON.stringify(t))}</b> · ${(p * 100).toFixed(1)}%<br>` +
+    (alts || []).map(([a, q]) => `${esc(JSON.stringify(a))} ${(q * 100).toFixed(1)}%`).join("<br>") +
+    (alts && alts[0] && alts[0][0] !== t ? "<br><i>the grammar blocked its favourite</i>" : "");
+  tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; tip.style.top = (e.clientY + 14) + "px";
+});
+$("outTokens").addEventListener("mouseleave", () => tip.style.display = "none");
+
+connect();
+</script>
+</body>
+</html>

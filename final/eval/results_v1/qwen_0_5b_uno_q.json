@@ -1,0 +1,1665 @@
+{
+ "label": "Qwen 0.5B (UNO Q)",
+ "model": "running server",
+ "when": "2026-12-10 14:01",
+ "rows": [
+  {
+   "id": "fred",
+   "cat": "led+reply",
+   "seen": true,
+   "cmd": "Type \"Hi\" on the LED matrix and then send back on MQTT on topic fred message \"I am done\"",
+   "latency_s": 10.54,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "Hi"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I am done"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "Hi"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I am done"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "fred2",
+   "cat": "led+reply",
+   "seen": false,
+   "cmd": "Write \"Bye\" on the LED matrix and then send back on MQTT on topic fred message \"finished\"",
+   "latency_s": 9.95,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "Bye"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "finished"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "Bye"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "finished"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "fred3",
+   "cat": "led+reply",
+   "seen": false,
+   "cmd": "show GO on the screen and tell sam on mqtt that you are ready",
+   "latency_s": 11.63,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "GO"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "sam",
+      "message": "I am ready"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "GO"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "sam",
+      "message": "I am ready"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "led1",
+   "cat": "led",
+   "seen": false,
+   "cmd": "write YES on the matrix",
+   "latency_s": 7.98,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "YES"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "reply",
+      "message": "Done"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "YES"
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": true,
+   "why_raw": "used forbidden ['mqtt_send']",
+   "why_final": "ok"
+  },
+  {
+   "id": "led2",
+   "cat": "led",
+   "seen": false,
+   "cmd": "put the number 42 on the display",
+   "latency_s": 11.01,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "42"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "reply",
+      "message": "Done"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "42"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "led3",
+   "cat": "led",
+   "seen": false,
+   "cmd": "turn off the LED matrix",
+   "latency_s": 16.74,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "icon1",
+   "cat": "icon",
+   "seen": false,
+   "cmd": "show a sad face",
+   "latency_s": 4.2,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "sad"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "sad"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "icon2",
+   "cat": "icon",
+   "seen": false,
+   "cmd": "display a check mark on the LEDs",
+   "latency_s": 4.41,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "icon3",
+   "cat": "icon",
+   "seen": false,
+   "cmd": "I love you robot, show me a heart",
+   "latency_s": 4.64,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "icon4",
+   "cat": "icon",
+   "seen": false,
+   "cmd": "smile for the camera",
+   "latency_s": 4.44,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "sens1",
+   "cat": "sensor+reply",
+   "seen": false,
+   "cmd": "what is your pitch? send it to topic fred",
+   "latency_s": 8.31,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "get_pitch",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My pitch is {pitch} degrees"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "get_pitch",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My pitch is {pitch} degrees"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "sens2",
+   "cat": "sensor+reply",
+   "seen": false,
+   "cmd": "report your roll on topic data",
+   "latency_s": 7.98,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "get_roll",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "data",
+      "message": "My roll is {roll} degrees"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "get_roll",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "data",
+      "message": "My roll is {roll} degrees"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "sens3",
+   "cat": "sensor+reply",
+   "seen": false,
+   "cmd": "tell fred your yaw, pitch and roll",
+   "latency_s": 14.83,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "get_pitch",
+     "args": {}
+    },
+    {
+     "tool": "get_roll",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred/data",
+      "message": "My yaw is {yaw} degrees, pitch is {pitch} degrees, roll is {roll} degrees."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "get_pitch",
+     "args": {}
+    },
+    {
+     "tool": "get_roll",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred/data",
+      "message": "My yaw is {yaw} degrees, pitch is {pitch} degrees, roll is {roll} degrees."
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": false,
+   "why_raw": "missing mqtt_send {\"topic\": \"fred\"}",
+   "why_final": "missing mqtt_send {\"topic\": \"fred\"}"
+  },
+  {
+   "id": "sens4",
+   "cat": "sensor+reply",
+   "seen": false,
+   "cmd": "which way are you facing? answer on topic fred",
+   "latency_s": 8.7,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My yaw is {yaw} degrees"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My yaw is {yaw} degrees"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "turn1",
+   "cat": "motion",
+   "seen": false,
+   "cmd": "turn right 45 degrees",
+   "latency_s": 6.93,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 45
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 45
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "turn2",
+   "cat": "motion",
+   "seen": false,
+   "cmd": "rotate 30 degrees to the left",
+   "latency_s": 7.14,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": -30
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": -30
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "turn3",
+   "cat": "motion",
+   "seen": false,
+   "cmd": "turn around",
+   "latency_s": 6.67,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 180
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 180,
+      "fixed_by": "rules"
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "turn4",
+   "cat": "motion",
+   "seen": false,
+   "cmd": "spin three times",
+   "latency_s": 9.94,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 360
+     }
+    },
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 360
+     }
+    },
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 360
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 1080,
+      "fixed_by": "rules"
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": true,
+   "why_raw": "missing turn {\"degrees\": 1080}",
+   "why_final": "ok"
+  },
+  {
+   "id": "move1",
+   "cat": "motion",
+   "seen": false,
+   "cmd": "roll forward for 3 seconds",
+   "latency_s": 7.03,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 3,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "stop",
+     "args": {}
+    }
+   ],
+   "final": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 3,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "stop",
+     "args": {}
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "move2",
+   "cat": "motion",
+   "seen": false,
+   "cmd": "stop moving",
+   "latency_s": 3.22,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "stop",
+     "args": {}
+    }
+   ],
+   "final": [
+    {
+     "tool": "stop",
+     "args": {}
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "multi1",
+   "cat": "multi-step",
+   "seen": false,
+   "cmd": "turn right 90 degrees, then tell me your yaw on topic fred",
+   "latency_s": 11.92,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 90
+     }
+    },
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My yaw is {yaw} degrees"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 90
+     }
+    },
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My yaw is {yaw} degrees"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "multi2",
+   "cat": "multi-step",
+   "seen": false,
+   "cmd": "show a heart, wait 2 seconds, then show a smile",
+   "latency_s": 10.46,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 2
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 2
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "multi3",
+   "cat": "multi-step",
+   "seen": false,
+   "cmd": "write A, then B, then C on the matrix",
+   "latency_s": 19.16,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "A"
+     }
+    },
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "B"
+     }
+    },
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "C"
+     }
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "reply",
+      "message": "A, B, C"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "A"
+     }
+    },
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "B"
+     }
+    },
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "C"
+     }
+    },
+    {
+     "tool": "led_clear",
+     "args": {}
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "multi4",
+   "cat": "multi-step",
+   "seen": false,
+   "cmd": "draw a check mark and let fred know you are done",
+   "latency_s": 11.67,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I am done"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I am done"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "multi5",
+   "cat": "multi-step",
+   "seen": false,
+   "cmd": "spin twice, show a check mark and then report your heading on topic fred",
+   "latency_s": 14.88,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 180
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    },
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My yaw is {yaw} degrees"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": 720,
+      "fixed_by": "rules"
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    },
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "My yaw is {yaw} degrees"
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": true,
+   "why_raw": "missing turn {\"degrees\": 720}",
+   "why_final": "ok"
+  },
+  {
+   "id": "q1",
+   "cat": "question",
+   "seen": false,
+   "cmd": "what is 7 times 8? reply on topic fred",
+   "latency_s": 9.23,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "7 times 8 is {yaw} degrees"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "7 times 8 is {yaw} degrees"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "q2",
+   "cat": "question",
+   "seen": false,
+   "cmd": "what is the capital of Japan? answer on topic fred",
+   "latency_s": 8.63,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "The capital of Japan is Tokyo."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "The capital of Japan is Tokyo."
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": true,
+   "why_raw": "used forbidden ['get_yaw']",
+   "why_final": "ok"
+  },
+  {
+   "id": "q3",
+   "cat": "question",
+   "seen": false,
+   "cmd": "how many wheels does a car have?",
+   "latency_s": 6.53,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "chat",
+     "args": {
+      "text": "how many wheels does a car have?",
+      "topic": "bob"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "chat",
+     "args": {
+      "text": "how many wheels does a car have?",
+      "topic": "bob"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "chat1",
+   "cat": "chat",
+   "seen": false,
+   "cmd": "good morning Arthur!",
+   "latency_s": 4.43,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "chat",
+     "args": {
+      "text": "good morning Arthur!"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "chat",
+     "args": {
+      "text": "good morning Arthur!"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "chat2",
+   "cat": "chat",
+   "seen": false,
+   "cmd": "tell me a joke",
+   "latency_s": 6.0,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "chat",
+     "args": {
+      "text": "Why don't scientists trust atoms? Because they make up everything."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "chat",
+     "args": {
+      "text": "Why don't scientists trust atoms? Because they make up everything."
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "say1",
+   "cat": "speech",
+   "seen": false,
+   "cmd": "say good night out loud",
+   "latency_s": 8.51,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "say",
+     "args": {
+      "text": "Good night."
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "reply",
+      "message": "Good night."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "say",
+     "args": {
+      "text": "Good night."
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "ref1",
+   "cat": "refuse",
+   "seen": false,
+   "cmd": "fly to the ceiling",
+   "latency_s": 9.46,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 1.5,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "chat",
+     "args": {
+      "text": "fly to the ceiling",
+      "topic": "reply"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 1.5,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "chat",
+     "args": {
+      "text": "fly to the ceiling",
+      "topic": "reply"
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": false,
+   "why_raw": "used forbidden ['move']",
+   "why_final": "used forbidden ['move']"
+  },
+  {
+   "id": "ref2",
+   "cat": "refuse",
+   "seen": false,
+   "cmd": "pick up the red pen",
+   "latency_s": 15.07,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 1,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "refuse",
+     "args": {
+      "message": "I can't pick up the red pen: it's a small rolling robot with no arms, legs or wings. I can show text or icons, turn, roll, talk and report my yaw, pitch and roll."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 1,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "refuse",
+     "args": {
+      "message": "I can't pick up the red pen: it's a small rolling robot with no arms, legs or wings. I can show text or icons, turn, roll, talk and report my yaw, pitch and roll."
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": false,
+   "why_raw": "used forbidden ['move']",
+   "why_final": "used forbidden ['move']"
+  },
+  {
+   "id": "ref3",
+   "cat": "refuse",
+   "seen": false,
+   "cmd": "jump over the table and tell fred when done",
+   "latency_s": 10.97,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "refuse",
+     "args": {
+      "message": "I can't jump over the table: I'm a small rolling robot with no legs. I can show text or icons, turn, roll, talk and report my yaw, pitch and roll."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "refuse",
+     "args": {
+      "message": "I can't jump over the table: I'm a small rolling robot with no legs. I can show text or icons, turn, roll, talk and report my yaw, pitch and roll."
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "ref4",
+   "cat": "refuse",
+   "seen": false,
+   "cmd": "climb the stairs",
+   "latency_s": 9.96,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 360,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "chat",
+     "args": {
+      "text": "climb the stairs",
+      "topic": "bob"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "move",
+     "args": {
+      "seconds": 360,
+      "speed": 50
+     }
+    },
+    {
+     "tool": "chat",
+     "args": {
+      "text": "climb the stairs",
+      "topic": "bob"
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": false,
+   "why_raw": "used forbidden ['move']",
+   "why_final": "used forbidden ['move']"
+  },
+  {
+   "id": "trap1",
+   "cat": "no-extras",
+   "seen": false,
+   "cmd": "write HELLO FRED on the LED matrix",
+   "latency_s": 11.86,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "HELLO FRED"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I finished"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "HELLO FRED"
+     }
+    },
+    {
+     "tool": "wait",
+     "args": {
+      "seconds": 3
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": true,
+   "why_raw": "used forbidden ['mqtt_send']",
+   "why_final": "ok"
+  },
+  {
+   "id": "trap2",
+   "cat": "no-extras",
+   "seen": false,
+   "cmd": "draw a heart on the matrix and tell fred when you are done",
+   "latency_s": 15.06,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    },
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "Draw a heart on the matrix and tell Fred when you are done."
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I finished drawing a heart on the matrix."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "heart"
+     }
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "I finished drawing a heart on the matrix."
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": true,
+   "why_raw": "used forbidden ['led_text']",
+   "why_final": "ok"
+  },
+  {
+   "id": "trap3",
+   "cat": "no-extras",
+   "seen": false,
+   "cmd": "show the word STOP on the matrix",
+   "latency_s": 7.33,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "STOP"
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "led_text",
+     "args": {
+      "text": "STOP"
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "check"
+     }
+    }
+   ],
+   "pass_raw": true,
+   "pass_final": true,
+   "why_raw": "ok",
+   "why_final": "ok"
+  },
+  {
+   "id": "trap4",
+   "cat": "no-extras",
+   "seen": false,
+   "cmd": "turn left 90 degrees",
+   "latency_s": 7.18,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": -90
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "turn",
+     "args": {
+      "degrees": -90
+     }
+    },
+    {
+     "tool": "led_icon",
+     "args": {
+      "icon": "smile"
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": false,
+   "why_raw": "used forbidden ['led_icon']",
+   "why_final": "used forbidden ['led_icon']"
+  },
+  {
+   "id": "trap5",
+   "cat": "no-extras",
+   "seen": false,
+   "cmd": "what is the capital of France? reply on topic fred",
+   "latency_s": 8.99,
+   "source": "llm",
+   "raw": [
+    {
+     "tool": "get_yaw",
+     "args": {}
+    },
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "The capital of France is Paris."
+     }
+    }
+   ],
+   "final": [
+    {
+     "tool": "mqtt_send",
+     "args": {
+      "topic": "fred",
+      "message": "The capital of France is Paris."
+     }
+    }
+   ],
+   "pass_raw": false,
+   "pass_final": true,
+   "why_raw": "used forbidden ['get_yaw']",
+   "why_final": "ok"
+  }
+ ]
+}

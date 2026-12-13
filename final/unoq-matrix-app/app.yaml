@@ -1,0 +1,5 @@
+name: LLM Matrix
+description: "LED matrix for the ME193 LLM agent: the agent sends finished 8x13 frames over the Bridge"
+icon: 💡
+ports: []
+bricks: []
