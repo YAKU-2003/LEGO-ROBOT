@@ -51,8 +51,8 @@ python robot_listener.py
 ~23ms at 44.1kHz) and feeds each one to `PitchWhistleDetector`
 (`whistle_detector.py`). For each chunk it:
 
-1. Bandpass-filters the chunk to the whistle range (1200-4500 Hz by
-   default).
+1. Bandpass-filters the chunk to the whistle range (800-1600 Hz, as set in
+   `whistle_controller.py`).
 2. Checks whether that band's energy dominates the chunk's total energy
    (the "dominance ratio") for at least 0.25 continuous seconds -- this
    is *whether* a whistle is happening at all (see the noise-masking
@@ -61,7 +61,7 @@ python robot_listener.py
    filtered chunk's spectrum peaks) and classifies it into one of six
    zones, low pitch to high pitch:
 
-   | Zone | Pitch range (of 1200-4500 Hz) | Robot action |
+   | Zone | Pitch range (of 800-1600 Hz) | Robot action |
    |---|---|---|
    | STOP | 1st sixth | stop |
    | pivot[90] | 2nd sixth | turn left 90 degrees |
